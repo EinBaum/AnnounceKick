@@ -4,8 +4,15 @@ local addonVersion = "1.0.0"
 
 --------------------------------------------------------------------------------
 
-local cc = "Your Kick "
-local ccLen = strlen(cc)
+local ccList = {
+  "Your Kick ",
+  "Your Deadly Throw ",
+}
+local ccLens = {} 
+for i, v in ipairs(ccList) do
+  ccLens[i] = strlen(v)
+end
+
 local chatType = "SAY"
 local strings = {
 	["Hit"]		= SPELLLOGSELFOTHER,		-- Your %s hits %s for %s.
@@ -55,9 +62,17 @@ local function init()
 end
 
 local function check()
-	if strsub(arg1, 1, ccLen) ~= cc then
-		return
-	end
+  local startsWithAny = false
+  for i, prefix in ipairs(ccList) do 
+	  if strsub(arg1, 1, ccLens[i]) == prefix then
+		  startsWithAny = true
+      break
+	  end
+  end
+
+  if not startsWithAny then
+    return
+  end
 
 	for typ, str in strings do
 		local _, _, spell, target = strfind(arg1, str)
